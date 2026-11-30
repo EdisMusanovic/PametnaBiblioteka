@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Text;
 using PametnaBiblioteka.Data;
@@ -13,6 +12,7 @@ BibliotekaPodaci podaci = new BibliotekaPodaci();
 KorisnikService korisnikService = new KorisnikService(podaci);
 KnjigaService knjigaService = new KnjigaService(podaci);
 PosudbaService posudbaService = new PosudbaService(podaci);
+RezervacijaService rezervacijaService = new RezervacijaService(podaci);
 
 PocetniPodaci.Ucitaj(korisnikService, knjigaService);
 
@@ -24,6 +24,9 @@ KnjigeMeni knjigeMeni = new KnjigeMeni(
 
 PosudbeMeni posudbeMeni = new PosudbeMeni(
     posudbaService, korisnikService, knjigaService);
+
+RezervacijeMeni rezervacijeMeni = new RezervacijeMeni(
+    rezervacijaService, korisnikService, knjigaService);
 
 bool radi = true;
 
@@ -37,6 +40,7 @@ while (radi)
     Console.WriteLine("\n1. Upravljanje korisnicima");
     Console.WriteLine("2. Inventar knjiga");
     Console.WriteLine("3. Sistem posudbe");
+    Console.WriteLine("4. Rezervacije knjiga (Dino)");
     Console.WriteLine("\n0. Izlaz iz aplikacije");
 
     Console.Write("\nIzaberite opciju: ");
@@ -55,6 +59,10 @@ while (radi)
 
         case "3":
             posudbeMeni.Pokreni();
+            break;
+
+        case "4":
+            rezervacijeMeni.Pokreni();
             break;
 
         case "0":

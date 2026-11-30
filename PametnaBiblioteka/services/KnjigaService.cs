@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -98,6 +97,18 @@ namespace PametnaBiblioteka.Services
                     "od broja trenutno posudjenih primjeraka.");
             }
 
+            // Zauzeti primjerci ukljucuju posudbe i aktivne rezervacije.
+            int rezervisano = podaci.Rezervacije.Count(r =>
+                r.KnjigaId == id &&
+                r.Status == StatusRezervacije.Aktivna &&
+                r.DatumIsteka.Date >= DateTime.Today);
+
+            if (ukupnoPrimjeraka < brojPosudjenih + rezervisano)
+            {
+                throw new InvalidOperationException(
+                    "Nije moguce smanjiti inventar ispod broja posudjenih i rezervisanih primjeraka.");
+            }
+
             knjiga.Naslov = naslov.Trim();
             knjiga.Autor = autor.Trim();
             knjiga.Zanr = zanr.Trim();
@@ -120,6 +131,12 @@ namespace PametnaBiblioteka.Services
                 throw new InvalidOperationException(
                     "Knjiga ima historiju posudbi " +
                     "i ne moze biti obrisana.");
+            }
+
+            if (podaci.Rezervacije.Any(r => r.KnjigaId == id))
+            {
+                throw new InvalidOperationException(
+                    "Knjiga ima historiju rezervacija i ne moze biti obrisana.");
             }
 
             podaci.Knjige.Remove(knjiga);

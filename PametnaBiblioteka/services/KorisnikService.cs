@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -134,6 +133,12 @@ namespace PametnaBiblioteka.Services
                 throw new InvalidOperationException(
                     "Nije moguce obrisati korisnika " +
                     "koji ima historiju posudbi.");
+            }
+
+            if (podaci.Rezervacije.Any(r => r.KorisnikId == id))
+            {
+                throw new InvalidOperationException(
+                    "Korisnik ima historiju rezervacija i ne moze biti obrisan.");
             }
 
             podaci.Korisnici.Remove(korisnik);
