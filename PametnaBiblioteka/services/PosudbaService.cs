@@ -96,7 +96,7 @@ namespace PametnaBiblioteka.Services
             podaci.Posudbe.Add(posudba);
 
             knjiga.DostupnoPrimjeraka--;
-            podsjetnik?.EvidentirajRok(posudba);
+            
 
             // Posudbom korisnik preuzima svoj rezervisani primjerak.
             if (korisnikovaRezervacija != null)
