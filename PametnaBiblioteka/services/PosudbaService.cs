@@ -1,4 +1,3 @@
-﻿
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,13 +9,19 @@ namespace PametnaBiblioteka.Services
     public class PosudbaService
     {
         private readonly BibliotekaPodaci podaci;
+        private readonly IPodsjetnikRokaVracanja? podsjetnik;
 
         private const int RokDana = 14;
         private const decimal KaznaPoDanu = 0.50m;
 
-        public PosudbaService(BibliotekaPodaci podaci)
+        // Opcionalna veza za Eminin buduci modul podsjetnika.
+        // Bez podsjetnika postojeci nacin rada ostaje nepromijenjen.
+        public PosudbaService(
+            BibliotekaPodaci podaci,
+            IPodsjetnikRokaVracanja? podsjetnik = null)
         {
             this.podaci = podaci;
+            this.podsjetnik = podsjetnik;
         }
 
         public Posudba PosudiKnjigu(int korisnikId, int knjigaId)
@@ -51,6 +56,36 @@ namespace PametnaBiblioteka.Services
                     "Nema dostupnih primjeraka ove knjige.");
             }
 
+            // Istekle rezervacije vise ne cuvaju primjerak.
+            DateTime danas = DateTime.Today;
+            foreach (Rezervacija r in podaci.Rezervacije)
+            {
+                if (r.Status == StatusRezervacije.Aktivna &&
+                    r.DatumIsteka.Date < danas)
+                {
+                    r.Status = StatusRezervacije.Istekla;
+                }
+            }
+
+            // Prednost imaju korisnici koji su rezervisali primjerak.
+            Rezervacija? korisnikovaRezervacija = podaci.Rezervacije
+                .Where(r => r.KnjigaId == knjigaId &&
+                            r.KorisnikId == korisnikId &&
+                            r.Status == StatusRezervacije.Aktivna)
+                .OrderBy(r => r.Id)
+                .FirstOrDefault();
+
+            int rezervisanoZaDruge = podaci.Rezervacije.Count(r =>
+                r.KnjigaId == knjigaId &&
+                r.KorisnikId != korisnikId &&
+                r.Status == StatusRezervacije.Aktivna);
+
+            if (knjiga.DostupnoPrimjeraka <= rezervisanoZaDruge)
+            {
+                throw new InvalidOperationException(
+                    "Preostali primjerci cuvaju se za druge rezervacije.");
+            }
+
             Posudba posudba = new Posudba
             {
                 Id = podaci.GenerisiPosudbaId(),
@@ -64,6 +99,13 @@ namespace PametnaBiblioteka.Services
 
             knjiga.DostupnoPrimjeraka--;
 
+            // Posudbom korisnik preuzima svoj rezervisani primjerak.
+            if (korisnikovaRezervacija != null)
+                korisnikovaRezervacija.Status = StatusRezervacije.Iskoristena;
+
+            // Podsjetnik se evidentira samo ako je posudba uspjela.
+            podsjetnik?.EvidentirajRok(posudba);
+
             return posudba;
         }
 
@@ -74,7 +116,7 @@ namespace PametnaBiblioteka.Services
                 .FirstOrDefault(p => p.Id == id);
         }
 
-      
+
         public decimal VratiKnjigu(int posudbaId)
         {
             Posudba? posudba = NadjiPoId(posudbaId);
@@ -118,7 +160,7 @@ namespace PametnaBiblioteka.Services
             Posudba posudba,
             DateTime? datumProvjere = null)
         {
-           
+
             DateTime datum = posudba.DatumVracanja
                 ?? datumProvjere
                 ?? DateTime.Today;
@@ -131,7 +173,7 @@ namespace PametnaBiblioteka.Services
             return Math.Max(0, brojDana);
         }
 
-       
+
         public decimal IzracunajKaznu(
             Posudba posudba,
             DateTime? datumProvjere = null)
@@ -142,7 +184,7 @@ namespace PametnaBiblioteka.Services
             return dani * KaznaPoDanu;
         }
 
-       
+
         public IReadOnlyList<Posudba> AktivnePosudbe()
         {
             return podaci.Posudbe
@@ -152,7 +194,7 @@ namespace PametnaBiblioteka.Services
                 .ToList();
         }
 
-     
+
         public IReadOnlyList<Posudba> HistorijaPosudbi()
         {
             return podaci.Posudbe

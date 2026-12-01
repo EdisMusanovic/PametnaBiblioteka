@@ -7,13 +7,14 @@ using PametnaBiblioteka.Services;
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 
-// Jedna zajednicka memorija za sve module
+// Jedna zajednicka memorija za sve module.
 BibliotekaPodaci podaci = new BibliotekaPodaci();
 
 KorisnikService korisnikService = new KorisnikService(podaci);
 KnjigaService knjigaService = new KnjigaService(podaci);
 PosudbaService posudbaService = new PosudbaService(podaci);
 PreporukaService preporukaService = new PreporukaService(podaci);
+RezervacijaService rezervacijaService = new RezervacijaService(podaci);
 
 PocetniPodaci.Ucitaj(korisnikService, knjigaService);
 
@@ -23,6 +24,8 @@ PosudbeMeni posudbeMeni = new PosudbeMeni(
     posudbaService, korisnikService, knjigaService);
 PreporukeMeni preporukeMeni = new PreporukeMeni(
     preporukaService, korisnikService);
+RezervacijeMeni rezervacijeMeni = new RezervacijeMeni(
+    rezervacijaService, korisnikService, knjigaService);
 
 bool radi = true;
 while (radi)
@@ -35,6 +38,7 @@ while (radi)
     Console.WriteLine("2. Inventar knjiga");
     Console.WriteLine("3. Sistem posudbe");
     Console.WriteLine("4. Preporuke knjiga (Edis)");
+    Console.WriteLine("5. Rezervacije knjiga (Dino)");
     Console.WriteLine("\n0. Izlaz iz aplikacije");
     Console.Write("\nIzaberite opciju: ");
 
@@ -53,10 +57,12 @@ while (radi)
         case "4":
             preporukeMeni.Pokreni();
             break;
+        case "5":
+            rezervacijeMeni.Pokreni();
+            break;
         case "0":
             radi = false;
-            Console.WriteLine(
-                "\nHvala sto koristite PametnuBiblioteku!");
+            Console.WriteLine("\nHvala sto koristite PametnuBiblioteku!");
             break;
         default:
             Console.WriteLine("Nepostojeca opcija.");
