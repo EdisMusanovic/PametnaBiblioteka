@@ -14,11 +14,9 @@ namespace PametnaBiblioteka.Services
         private const int RokDana = 14;
         private const decimal KaznaPoDanu = 0.50m;
 
-        // Opcionalna veza za Eminin buduci modul podsjetnika.
-        // Bez podsjetnika postojeci nacin rada ostaje nepromijenjen.
         public PosudbaService(
-            BibliotekaPodaci podaci,
-            IPodsjetnikRokaVracanja? podsjetnik = null)
+    BibliotekaPodaci podaci,
+    IPodsjetnikRokaVracanja? podsjetnik = null)
         {
             this.podaci = podaci;
             this.podsjetnik = podsjetnik;
@@ -98,6 +96,7 @@ namespace PametnaBiblioteka.Services
             podaci.Posudbe.Add(posudba);
 
             knjiga.DostupnoPrimjeraka--;
+            podsjetnik?.EvidentirajRok(posudba);
 
             // Posudbom korisnik preuzima svoj rezervisani primjerak.
             if (korisnikovaRezervacija != null)

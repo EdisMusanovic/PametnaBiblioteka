@@ -1,5 +1,5 @@
 
 <Solution>
-  <Project Path="PametnaBiblioteka.Tests/PametnaBiblioteka.Tests.csproj" Id="7c312f8e-c182-4efe-8e4c-0c957ab83e3e" />
+  <Project Path="PametnaBiblioteka.Tests/PametnaBiblioteka.Tests.csproj" />
   <Project Path="PametnaBiblioteka/PametnaBiblioteka.csproj" />
 </Solution>
