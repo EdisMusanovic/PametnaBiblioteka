@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,13 +10,15 @@ namespace PametnaBiblioteka.Services
     public class PosudbaService
     {
         private readonly BibliotekaPodaci podaci;
+        private readonly IPodsjetnikRokaVracanja? podsjetnik;
 
         private const int RokDana = 14;
         private const decimal KaznaPoDanu = 0.50m;
 
-        public PosudbaService(BibliotekaPodaci podaci)
+        public PosudbaService(BibliotekaPodaci podaci, IPodsjetnikRokaVracanja? podsjetnik = null)
         {
             this.podaci = podaci;
+            this.podsjetnik = podsjetnik;
         }
 
         public Posudba PosudiKnjigu(int korisnikId, int knjigaId)
@@ -63,6 +65,7 @@ namespace PametnaBiblioteka.Services
             podaci.Posudbe.Add(posudba);
 
             knjiga.DostupnoPrimjeraka--;
+            podsjetnik?.EvidentirajRok(posudba);
 
             return posudba;
         }

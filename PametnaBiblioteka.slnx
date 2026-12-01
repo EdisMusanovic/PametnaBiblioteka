@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="PametnaBiblioteka.Tests/PametnaBiblioteka.Tests.csproj" Id="9145c53a-a2ac-42a0-b9b5-3089d35ba724" />
   <Project Path="PametnaBiblioteka/PametnaBiblioteka.csproj" />
 </Solution>
