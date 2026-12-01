@@ -1,3 +1,5 @@
+
 <Solution>
+  <Project Path="PametnaBiblioteka.Tests/PametnaBiblioteka.Tests.csproj" />
   <Project Path="PametnaBiblioteka/PametnaBiblioteka.csproj" />
 </Solution>
